@@ -76,7 +76,7 @@ export const profile: Profile = {
   heroMetrics: [
     { label: 'Core Focus', value: 'EV & BMS', unit: 'Powertrain' },
     { label: 'Embedded Stack', value: 'STM32 / ESP32', unit: 'C • UART • CAN' },
-    { label: 'Hardware Projects', value: '07', unit: 'Validated Builds' },
+    { label: 'Hardware Projects', value: '09', unit: 'Engineering Builds' },
     { label: 'Academic Standing', value: '7.98', unit: 'CGPA • B.E. ECE' },
   ],
   links: {

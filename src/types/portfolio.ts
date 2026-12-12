@@ -69,8 +69,9 @@ export interface SkillCategory {
 export type ProjectCategory =
   | 'All'
   | 'EV & Powertrain'
-  | 'Battery & BMS'
   | 'Embedded & IoT'
+  | 'UAV & Drones'
+  | 'Battery & BMS'
   | 'Renewable Energy';
 
 export type ProjectDomainCategory = Exclude<ProjectCategory, 'All'>;
@@ -86,6 +87,17 @@ export interface ArchitectureBlock {
   details: string;
 }
 
+export interface ProjectGalleryPhoto {
+  src: string;
+  caption: string;
+  stage: string;
+}
+
+export interface TechnicalDocSummaryItem {
+  title: string;
+  detail: string;
+}
+
 export interface Project {
   /** Zero-padded display number, e.g., "01" */
   number: string;
@@ -94,6 +106,8 @@ export interface Project {
   title: string;
   subtitle: string;
   category: ProjectDomainCategory;
+  /** Optional additional filter domains for multi-disciplinary projects */
+  categories?: ProjectDomainCategory[];
   tags: string[];
   date?: string;
   status: string;
@@ -103,6 +117,19 @@ export interface Project {
   imageAlt: string;
   liveUrl?: string;
   repoUrl?: string;
+  /** Dedicated in-app project page hash route, e.g., `#/projects/resq-net` */
+  detailRoute?: string;
+  /** Custom primary card CTA text, e.g., `Explore Project` or `View Project` */
+  ctaLabel?: string;
+  /** Optional custom highlight badge shown on flagship/featured cards */
+  badgeLabel?: string;
+  /** Optional path to real demo video under `public/videos/` */
+  videoUrl?: string;
+  videoCaption?: string;
+  /** Optional real workshop/field photos shown inside modals/galleries */
+  galleryPhotos?: ProjectGalleryPhoto[];
+  /** Optional technical documentation digest (e.g., extracted from live build report) */
+  technicalDocsSummary?: TechnicalDocSummaryItem[];
   summary: string;
   overview: string;
   workingPrinciple: string;
@@ -153,4 +180,163 @@ export interface CertificationItem {
   year?: string;
   domain: 'EV & BMS' | 'Embedded & Coding' | 'Solar & Energy' | 'Hands-On Training';
   focus?: string;
+}
+
+/* ============================================================================
+ * Dedicated Project Page Types — ResQ-Net (AegisMesh) & UAV Drone
+ * ========================================================================== */
+
+export type PlaceholderIconKey =
+  | 'mcu'
+  | 'display'
+  | 'lora'
+  | 'gps'
+  | 'audio'
+  | 'wiring'
+  | 'enclosure'
+  | 'map'
+  | 'simulator'
+  | 'motor'
+  | 'controller'
+  | 'radio'
+  | 'battery'
+  | 'survey';
+
+export interface ProjectGalleryMediaItem {
+  id: string;
+  title: string;
+  caption: string;
+  category: string;
+  kind: 'photo' | 'video' | 'diagram' | 'placeholder';
+  src?: string;
+  poster?: string;
+  suggestedFilename?: string;
+  iconKey?: PlaceholderIconKey;
+}
+
+export interface ResQNetSpecGroup {
+  id: string;
+  code: string;
+  title: string;
+  subsystem: string;
+  summary: string;
+  specs: TechnicalSpec[];
+}
+
+export interface ResQNetFeatureItem {
+  id: string;
+  number: string;
+  title: string;
+  category: 'Mesh & RF' | 'Tactical UI' | 'Audio & Alerts' | 'Sensors & Power';
+  description: string;
+}
+
+export interface ResQNetCoreSpec {
+  core: string;
+  title: string;
+  priority: string;
+  responsibilities: string[];
+}
+
+export interface ResQNetOptimizationItem {
+  id: string;
+  number: string;
+  title: string;
+  detail: string;
+}
+
+export interface ResQNetTimelinePhase {
+  phase: string;
+  title: string;
+  status: 'completed' | 'in-progress' | 'planned';
+  description: string;
+}
+
+export interface ResQNetProjectData {
+  id: string;
+  title: string;
+  subtitle: string;
+  badge: string;
+  statusBanner: string;
+  tags: string[];
+  summary: string;
+  overview: string[];
+  videoUrl: string;
+  videoCaption: string;
+  hasSimulator: boolean;
+  simulatorNote: string;
+  specGroups: ResQNetSpecGroup[];
+  mainFeatures: ResQNetFeatureItem[];
+  firmwareArchitecture: {
+    framework: string;
+    rtos: string;
+    overview: string;
+    cores: ResQNetCoreSpec[];
+  };
+  developmentOptimizations: ResQNetOptimizationItem[];
+  honestStatus: {
+    currentStage: string;
+    summary: string;
+    verifiedNow: string[];
+    nextMilestones: string[];
+  };
+  timeline: ResQNetTimelinePhase[];
+  gallery: ProjectGalleryMediaItem[];
+}
+
+export interface UavBomRow {
+  itemNumber: string;
+  component: string;
+  specification: string;
+  quantity: string;
+  role: string;
+}
+
+export interface UavFeatureItem {
+  id: string;
+  number: string;
+  title: string;
+  description: string;
+}
+
+export interface UavWorkingStep {
+  step: string;
+  title: string;
+  description: string;
+}
+
+export interface UavApplicationItem {
+  id: string;
+  title: string;
+  description: string;
+  readinessNote: string;
+}
+
+export interface UavStatusStage {
+  stage: string;
+  title: string;
+  status: 'completed' | 'in-progress' | 'planned';
+  detail: string;
+}
+
+export interface UavDroneProjectData {
+  id: string;
+  title: string;
+  subtitle: string;
+  badge: string;
+  statusBanner: string;
+  tags: string[];
+  heroImage: string;
+  heroImageAlt: string;
+  summary: string;
+  overview: string[];
+  objectives: string[];
+  bomTable: UavBomRow[];
+  technicalFeatures: UavFeatureItem[];
+  workingPrinciple: UavWorkingStep[];
+  developmentNotes: Array<{ title: string; detail: string }>;
+  demonstratedCapabilities: string[];
+  intendedApplications: UavApplicationItem[];
+  developmentStatus: UavStatusStage[];
+  gallery: ProjectGalleryMediaItem[];
 }

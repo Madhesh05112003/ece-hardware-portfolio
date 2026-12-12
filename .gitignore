@@ -37,5 +37,8 @@ Thumbs.db
 Desktop.ini
 
 # Raw root source exports (clean copies live under public/)
-DOC-20260901-WA0005.pdf
-WhatsApp Image *.jpeg
+/*.pdf
+/*.jpg
+/*.jpeg
+/*.png
+/*.mp4

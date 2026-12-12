@@ -1,7 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Download, Menu, X } from 'lucide-react';
 import { profile } from '@/data/profile';
+
+export interface NavbarProps {
+  activeRoute?: 'home' | 'resq-net' | 'uav-drone';
+  onNavigateHome?: (sectionId?: string) => void;
+}
 
 interface NavItem {
   id: string;
@@ -20,16 +25,27 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'contact', label: 'Contact', href: '#contact' },
 ];
 
-export function Navbar() {
+export function Navbar({ activeRoute = 'home', onNavigateHome }: NavbarProps) {
   const [activeId, setActiveId] = useState<string>('home');
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+
+  const isHomeRoute = activeRoute === 'home';
+
+  // Keep Projects highlighted when viewing a dedicated project page
+  useEffect(() => {
+    if (!isHomeRoute) {
+      setActiveId('projects');
+    }
+  }, [isHomeRoute]);
 
   // Track header scroll elevation and top/bottom scroll-spy edge cases
   useEffect(() => {
     const handleScroll = () => {
       const scrollY = window.scrollY;
       setIsScrolled(scrollY > 16);
+
+      if (!isHomeRoute) return;
 
       if (scrollY < 100) {
         setActiveId('home');
@@ -46,10 +62,12 @@ export function Navbar() {
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [isHomeRoute]);
 
-  // Scroll-spy using IntersectionObserver for all navigation sections
+  // Scroll-spy using IntersectionObserver for all navigation sections on the home view
   useEffect(() => {
+    if (!isHomeRoute) return;
+
     const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(
       (el): el is HTMLElement => el !== null
     );
@@ -69,7 +87,6 @@ export function Navbar() {
         }
 
         if (visibleMap.size > 0) {
-          // Pick the section with highest visibility ratio, or earliest in document order on tie
           let bestId = '';
           let bestRatio = -1;
           for (const item of NAV_ITEMS) {
@@ -92,7 +109,7 @@ export function Navbar() {
 
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
-  }, []);
+  }, [isHomeRoute]);
 
   // Close mobile menu on Escape key or desktop resize
   useEffect(() => {
@@ -118,6 +135,17 @@ export function Navbar() {
     };
   }, [mobileMenuOpen]);
 
+  const handleNavClick = (event: MouseEvent<HTMLAnchorElement>, sectionId: string) => {
+    setMobileMenuOpen(false);
+    if (!isHomeRoute && onNavigateHome) {
+      event.preventDefault();
+      setActiveId(sectionId);
+      onNavigateHome(sectionId);
+      return;
+    }
+    setActiveId(sectionId);
+  };
+
   return (
     <header
       className={`sticky top-0 z-50 w-full transition-colors duration-200 ${
@@ -130,10 +158,7 @@ export function Navbar() {
         {/* Precision Brand Mark */}
         <a
           href="#home"
-          onClick={() => {
-            setActiveId('home');
-            setMobileMenuOpen(false);
-          }}
+          onClick={(event) => handleNavClick(event, 'home')}
           aria-label="Madheshwaran A.K. — Back to top"
           className="group inline-flex items-center gap-2.5 rounded-md py-1 focus-visible:outline-none"
         >
@@ -162,7 +187,7 @@ export function Navbar() {
               <a
                 key={item.id}
                 href={item.href}
-                onClick={() => setActiveId(item.id)}
+                onClick={(event) => handleNavClick(event, item.id)}
                 aria-current={isActive ? 'page' : undefined}
                 className={`relative rounded-md px-3 py-2 text-xs font-medium tracking-wide transition-colors ${
                   isActive
@@ -231,10 +256,7 @@ export function Navbar() {
                   <a
                     key={item.id}
                     href={item.href}
-                    onClick={() => {
-                      setActiveId(item.id);
-                      setMobileMenuOpen(false);
-                    }}
+                    onClick={(event) => handleNavClick(event, item.id)}
                     aria-current={isActive ? 'page' : undefined}
                     className={`flex items-center justify-between rounded-lg border px-3.5 py-2.5 text-sm font-medium transition-colors ${
                       isActive
